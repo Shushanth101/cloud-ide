@@ -22,6 +22,14 @@ A full-stack, containerized Cloud Integrated Development Environment (IDE) built
 
 ---
 
+# Demos 
+
+![App Screenshot](./images/Screenshot%202026-06-27%20134733.png)
+![App Screenshot](./images/Screenshot%202026-06-27%20134832.png)
+![App Screenshot](./images/Screenshot%202026-06-27%20134806.png)
+
+---
+
 ## 🏗️ System Architecture
 
 The following diagram illustrates how the frontend editor, backend server, Docker sandboxes, and file system interact:
