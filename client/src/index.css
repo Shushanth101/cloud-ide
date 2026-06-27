@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
+
+@theme {
+  --color-vscode-bg: #1e1e1e;
+  --color-vscode-sidebar: #252526;
+  --color-vscode-activityBar: #333333;
+  --color-vscode-border: #3c3c3c;
+  --color-vscode-text: #cccccc;
+  --color-vscode-textActive: #ffffff;
+  --color-vscode-accent: #0e639c;
+  --color-vscode-hover: #2a2d2e;
+  --color-vscode-terminal: #1e1e1e;
+}
+
+@layer base {
+  body {
+    @apply bg-vscode-bg text-vscode-text m-0 p-0 overflow-hidden font-sans;
+  }
+}
+
+/* Custom scrollbar for webkit to match VS Code style */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #424242;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4f4f4f;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

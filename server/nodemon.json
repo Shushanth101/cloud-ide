@@ -1,0 +1,6 @@
+{
+  "ignore": [
+    "workspaces/**",
+    "node_modules/**"
+  ]
+}
