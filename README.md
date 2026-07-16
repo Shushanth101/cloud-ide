@@ -229,15 +229,13 @@ cloudide/
 - `POST /api/auth/login` - Authenticate a user and return tokens.
 
 #### **Workspace/Project Management**
-- `POST /api/createNodeProject` - Create a Node/general coding project directory.
-- `POST /api/createJupyterProject` - Create a Jupyter workspace.
+- `POST /api/createProject` - Create a new project workspace directory with a specified environment.
 - `GET /api/listProjects` - Retrieve list of projects belonging to the logged-in user.
 - `GET /api/getProjectFileTree` - Fetch recursive directory structure of a project workspace.
 - `GET /api/getContainerEnvironments` - Fetch a list of supported container runtime environments.
 - `GET /api/downloadUserProject` - Zips and downloads project files.
-- `DELETE /api/deleteUserProject` - Stops associated containers, removes files, and deletes project records.
+- `DELETE /api/deleteProject` - Stops associated containers, removes files, and deletes project records.
 - `POST /api/startJupyterProject` - Starts a containerized Jupyter server instance.
-- `DELETE /api/deleteJupyterProject` - Deletes a Jupyter notebook project and stops its container.
 
 ---
 

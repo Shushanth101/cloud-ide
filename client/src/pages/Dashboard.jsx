@@ -148,12 +148,10 @@ const Dashboard = () => {
     setShowModal(false);
     try {
       setCreating(true);
-      // Route appropriately for Jupyter vs standard container projects
-      const isJupyter = env === 'jupyter';
-      const endpoint = isJupyter ? '/createJupyterProject' : '/createNodeProject';
-      const payload = isJupyter ? { projectName: name } : { projectName: name, metadata: { env } };
-      
-      const { data } = await api.post(endpoint, payload);
+      const { data } = await api.post('/createProject', {
+        projectName: name,
+        env
+      });
       if (data?.project) {
         setProjects((prev) => [...prev, data.project]);
       }
@@ -189,11 +187,9 @@ const Dashboard = () => {
 
   const handleDeleteProject = async (proj) => {
     const projectId = proj._id;
-    const isJupyter = proj.metadata?.env === 'jupyter';
-    const deleteUrl = isJupyter ? '/deleteJupyterProject' : '/deleteUserProject';
     try {
       setDeletingProjectId(projectId);
-      await api.delete(deleteUrl, {
+      await api.delete('/deleteProject', {
         params: { projectId }
       });
       

@@ -37,9 +37,9 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 
 
-app.post("/api/createNodeProject", authMiddleware, async (req, res) => {
+app.post("/api/createProject", authMiddleware, async (req, res) => {
   try {
-    const { projectName, metadata } = req.body;
+    const { projectName, env } = req.body;
     const userId = req.user;
 
     if (!projectName) {
@@ -48,12 +48,23 @@ app.post("/api/createNodeProject", authMiddleware, async (req, res) => {
       });
     }
 
+    if (!env) {
+      return res.status(400).json({
+        message: "Environment is required"
+      });
+    }
+
+    if (!Images[env]) {
+      return res.status(400).json({
+        message: `Unsupported environment: ${env}`
+      });
+    }
+
     const project = await Project.create({
       name: projectName,
       createdBy: userId,
       metadata: {
-        env: "node",
-        ...(metadata || {})
+        env: env
       }
     });
 
@@ -68,53 +79,6 @@ app.post("/api/createNodeProject", authMiddleware, async (req, res) => {
 
     return res.status(201).json({
       message: "Project created successfully",
-      project
-    });
-
-  } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({
-        message: "Project name already exists"
-      });
-    }
-
-    return res.status(500).json({
-      message: "Something went wrong",
-      error: error.message
-    });
-  }
-});
-
-app.post("/api/createJupyterProject", authMiddleware, async (req, res) => {
-  try {
-    const { projectName } = req.body;
-    const userId = req.user;
-
-    if (!projectName) {
-      return res.status(400).json({
-        message: "Project name is required"
-      });
-    }
-
-    const project = await Project.create({
-      name: projectName,
-      createdBy: userId,
-      metadata: {
-        env: "jupyter"
-      }
-    });
-
-    const projectPath = path.join(
-      process.cwd(),
-      "workspaces",
-      String(userId),
-      String(project._id)
-    );
-
-    await fs.mkdir(projectPath, { recursive: true });
-
-    return res.status(201).json({
-      message: "Jupyter project created successfully",
       project
     });
 
@@ -607,7 +571,7 @@ app.get(['/api/downloadUserProject', '/api/downloadUserWorkSpace'], authMiddlewa
   }
 });
 
-app.delete('/api/deleteUserProject', authMiddleware, async (req, res) => {
+app.delete('/api/deleteProject', authMiddleware, async (req, res) => {
   try {
     const userId = req.user;
     const projectId = req.query.projectId || req.body.projectId;
@@ -830,63 +794,6 @@ c.NotebookApp.disable_check_xsrf = True
   }
 });
 
-app.delete('/api/deleteJupyterProject', authMiddleware, async (req, res) => {
-  try {
-    const userId = req.user;
-    const projectId = req.query.projectId || req.body.projectId;
-
-    if (!projectId) {
-      return res.status(400).json({ error: 'Project ID is required' });
-    }
-
-    if (!mongoose.Types.ObjectId.isValid(projectId)) {
-      return res.status(400).json({ error: 'Invalid Project ID' });
-    }
-
-    // Verify the project exists and belongs to the authenticated user
-    const project = await Project.findOne({ _id: projectId, createdBy: userId });
-    if (!project) {
-      return res.status(404).json({ error: 'Project not found' });
-    }
-
-    const jupyterContainerName = `cloudide-jupyter-${userId}-${projectId}`;
-
-    // Clean up active Jupyter container if it exists
-    try {
-      const existingJupyterContainer = docker.getContainer(jupyterContainerName);
-      const info = await existingJupyterContainer.inspect();
-      if (info.State.Running) {
-        await existingJupyterContainer.stop().catch(() => {});
-      }
-      await existingJupyterContainer.remove({ force: true }).catch(() => {});
-      console.log(`[Delete Jupyter] Cleaned up active Jupyter container: ${jupyterContainerName}`);
-    } catch (err) {
-      // Container doesn't exist or is not running, ignore
-    }
-
-    // Clean up project files recursively
-    const projectPath = path.join(
-      process.cwd(),
-      "workspaces",
-      String(userId),
-      String(projectId)
-    );
-
-    if (fsSync.existsSync(projectPath)) {
-      await fs.rm(projectPath, { recursive: true, force: true });
-      console.log(`[Delete Jupyter] Deleted project workspace directory: ${projectPath}`);
-    }
-
-    // Delete project from database
-    await Project.deleteOne({ _id: projectId });
-    console.log(`[Delete Jupyter] Deleted project document: ${projectId}`);
-
-    return res.status(200).json({ message: 'Jupyter project deleted successfully' });
-  } catch (err) {
-    console.error('[Delete Jupyter] Unhandled exception occurred:', err);
-    return res.status(500).json({ error: 'Failed to delete Jupyter project', details: err.message });
-  }
-});
 
 const getFileTree = async (dir, basePath = "") => {
   const fullPath = path.join(dir, basePath);
