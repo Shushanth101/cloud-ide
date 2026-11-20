@@ -47,3 +47,38 @@ Monaco models are mapped dynamically based on file extensions:
 2. The server responds with `file:content` payload `{ path, content }`.
 3. Monaco editor updates its model buffer and resets undo history for clean state tracking.
 4. Auto-save debounces file changes (500ms) or responds immediately to `Ctrl+S` / `Cmd+S` shortcuts by emitting `file:write`.
+
+
+---
+
+## 3. Xterm.js Terminal Subsystem
+
+The web terminal provides low-latency bidirectional communication with the Docker container shell.
+
+### 3.1. Addon Configuration
+- **`@xterm/addon-fit`**: Automatically calculates columns (`cols`) and rows (`rows`) based on the parent DOM container geometry.
+- **Resize Observer**: Listens to viewport and split-pane resize events and invokes `fitAddon.fit()`, subsequently emitting `terminal:resize` over Socket.IO.
+
+### 3.2. Binary Buffer Rendering
+Terminal data received via `terminal:output` is handled as raw `Uint8Array` / ArrayBuffer to ensure ANSI control sequences (cursor repositioning, colors, bold weights) render without UTF-8 string truncation.
+
+---
+
+## 4. File Tree Explorer Subsystem
+
+The file explorer manages a recursive hierarchical data structure representing the workspace disk state.
+
+### 4.1. Tree Node Data Model
+```typescript
+interface TreeNode {
+  name: string;
+  path: string;       // Relative path from workspace root
+  type: 'file' | 'directory';
+  children?: TreeNode[];
+  isOpen?: boolean;
+}
+```
+
+### 4.2. Optimistic UI Updates
+- Node expansion / collapse state is maintained locally in React component state.
+- Creating a file (`file:write`) triggers an immediate optimistic tree node insertion, validated when the server broadcasts `file:changed` via Chokidar.
