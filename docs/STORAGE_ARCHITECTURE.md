@@ -47,3 +47,48 @@ export function getSafePath(baseDir, requestedPath) {
     return resolvedPath;
 }
 ```
+
+
+---
+
+## 3. Real-Time Chokidar Watcher Loop
+
+To ensure bi-directional synchronization between host files modified by container processes and the browser file tree, CloudIDE integrates **Chokidar**.
+
+### 3.1. Watcher Configuration & Ignore Rules
+Heavy dependency and build directories are strictly excluded from recursive watch routines to conserve file descriptors and CPU:
+
+```javascript
+const watcher = chokidar.watch(workspacePath, {
+    ignored: [
+        /(^|[\/\\])\../,         // dotfiles (.git, .env)
+        /node_modules/,          // Node package cache
+        /__pycache__/,           // Python bytecode
+        /\.class$/,              // Compiled Java bytecode
+        /dist/,                  // Production builds
+        /build/
+    ],
+    persistent: true,
+    ignoreInitial: true,
+    depth: 8
+});
+```
+
+### 3.2. Event Emission
+When Chokidar catches `add`, `change`, or `unlink`, it notifies the connected client via:
+```javascript
+socket.emit("file:changed", {
+    event: eventType, // 'add' | 'change' | 'unlink' | 'unlinkDir'
+    path: relativePath
+});
+```
+
+---
+
+## 4. Direct Workspace Archiving (ZIP Export)
+
+Workspaces can be exported as a single compressed `.zip` archive via the `GET /api/downloadUserProject` endpoint.
+
+- Uses the **Archiver** streaming library (`level: 9` DEFLATE compression).
+- Pipes directly into Express `res` HTTP stream, avoiding intermediate disk writes.
+- Dynamically ignores `node_modules`, `.git`, and binary caches to ensure rapid downloads.
