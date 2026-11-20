@@ -269,3 +269,27 @@ Each workspace environment is completely sandboxed:
 - Files are stored on the host system under `./server/workspaces/<userId>/<projectId>` and bind-mounted to `/workspace/<projectName>` (Node/Java/Python) or `/home/jovyan/work` (Jupyter) inside the container.
 - File system checks (`getSafePath`) prevent directory traversal attacks (e.g. attempting to read `../../etc/passwd`).
 - Containers run with limited resources and automatic/manual cleanup upon disconnect or workspace deletion.
+
+
+---
+
+## 📚 Architectural & Technical Documentation
+
+Comprehensive architectural specifications, protocol designs, and developer guides are available in the repository:
+
+- 🏛️ **[System Architecture (ARCHITECTURE.md)](./ARCHITECTURE.md)**: High-level topology, component diagrams, and sequence flows.
+- 🔌 **[REST API Reference (docs/API.md)](./docs/API.md)**: Endpoint documentation, payloads, and auth schemas.
+- ⚡ **[WebSockets & PTY Protocols (docs/WEBSOCKETS_PTY.md)](./docs/WEBSOCKETS_PTY.md)**: Real-time event protocol and terminal streams.
+- 🐳 **[Container Runtimes & Sandboxing (docs/CONTAINER_RUNTIME.md)](./docs/CONTAINER_RUNTIME.md)**: Docker sandboxing and port forwarding.
+- 🔒 **[Security & Isolation Model (docs/SECURITY.md)](./docs/SECURITY.md)**: Security policy, sandbox threat model, and JWT practices.
+- 🚀 **[Production Deployment (docs/DEPLOYMENT.md)](./docs/DEPLOYMENT.md)**: Docker Compose and Nginx reverse proxy configurations.
+- 💻 **[Frontend Architecture (docs/FRONTEND_ARCHITECTURE.md)](./docs/FRONTEND_ARCHITECTURE.md)**: Monaco Editor, Xterm.js, and tree explorer.
+- 💾 **[Storage Architecture (docs/STORAGE_ARCHITECTURE.md)](./docs/STORAGE_ARCHITECTURE.md)**: Workspace directory layouts and Chokidar watcher.
+- 📓 **[Jupyter Integration (docs/JUPYTER_INTEGRATION.md)](./docs/JUPYTER_INTEGRATION.md)**: Scipy notebook container embedding and CSP bypass.
+- 🛠️ **[Local Development Setup (docs/SETUP.md)](./docs/SETUP.md)**: Prerequisites, environment variables, and Docker socket configs.
+- 🔍 **[Troubleshooting Guide (docs/TROUBLESHOOTING.md)](./docs/TROUBLESHOOTING.md)**: Solutions for Docker errors and port collisions.
+- 🧭 **[Future Roadmap (docs/ROADMAP.md)](./docs/ROADMAP.md)**: Upcoming architectural milestones and features.
+- 📊 **[Monitoring & Metrics (docs/MONITORING_METRICS.md)](./docs/MONITORING_METRICS.md)**: Container telemetry and session reaper.
+- 🧪 **[Testing Strategy (docs/TESTING.md)](./docs/TESTING.md)**: Backend, WebSocket, and React unit testing workflows.
+- 📖 **[Technical Glossary (docs/GLOSSARY.md)](./docs/GLOSSARY.md)**: Core terminology and architectural concepts.
+- 🤝 **[Contributing Guidelines (CONTRIBUTING.md)](./CONTRIBUTING.md)**: Code standards, git workflow, and review checklist.
