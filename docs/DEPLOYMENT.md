@@ -73,3 +73,84 @@ networks:
   cloudide-net:
     driver: bridge
 ```
+
+
+---
+
+## 3. Nginx Reverse Proxy Configuration
+
+WebSockets require explicit `Upgrade` and `Connection` HTTP header mappings. Below is the production Nginx server block configuration:
+
+```nginx
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name ide.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name ide.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/ide.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ide.example.com/privkey.pem;
+
+    # Client frontend static files
+    location / {
+        root /var/www/cloudide/client/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Backend REST API
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Real-time WebSockets Gateway
+    location /socket.io/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 86400s;
+    }
+
+    # Dynamic project preview port ranges (4000-5000)
+    location ~ ^/preview/(?<target_port>4[0-9]{3}|5000)/(?<remaining_path>.*)$ {
+        proxy_pass http://127.0.0.1:$target_port/$remaining_path;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+---
+
+## 4. Resource Allocation & System Limits
+
+Because each tenant container spawns OS threads and filesystem watchers, ensure host system limits are properly tuned:
+
+```bash
+# Increase file descriptor limit for Chokidar watcher scalability
+sysctl -w fs.file-max=2097152
+
+# Increase inotify user watch instances (Linux hosts)
+echo "fs.inotify.max_user_watches=524288" >> /etc/sysctl.conf
+sysctl -p
+```
